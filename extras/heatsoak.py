@@ -104,6 +104,10 @@ class HeatSoak:
         if len(self.smoothed) == self.rate_window:
             self.slope = self._slope_of(self.smoothed)
 
+    def _file_running(self):
+        sdcard = self.printer.lookup_object('virtual_sdcard', None)
+        return sdcard is not None and sdcard.is_active()
+
     def stop(self):
         self.stage = 'idle'
         if self.timer is not None:
@@ -126,16 +130,33 @@ class HeatSoak:
         return self.reactor.NEVER
 
     def cmd_HEAT_SOAK(self, gcmd):
+        soaker_name = gcmd.get('SOAKER')
+        heater_name = gcmd.get('HEATER', None)
+        target_temp = gcmd.get_float('TARGET', 0.)
+        min_soak_temp = gcmd.get_float('SOAK_TEMP', 0.)
+        target_rate = gcmd.get_float('RATE', 0.3)
+        flat_rate = gcmd.get_float('FLAT_RATE', 0.1)
+        flat_hold = gcmd.get_float('FLAT_HOLD', 0.)
+        soak_floor = gcmd.get_float('SOAK_FLOOR', 0.)
+        timeout = gcmd.get_float('TIMEOUT', 30., above=0.) * 60.
+        soaker = self.printer.lookup_object(soaker_name, None)
+        if soaker is None or 'temperature' not in soaker.get_status(self.reactor.monotonic()):
+            raise gcmd.error("HEAT_SOAK: '%s' is not a temperature sensor or heater." % (soaker_name,))
+        if heater_name:
+            try:
+                self._heater(heater_name)
+            except self.printer.config_error:
+                raise gcmd.error("HEAT_SOAK: '%s' is not a heater." % (heater_name,))
         self._reset()
-        self.soaker_name = gcmd.get('SOAKER')
-        self.heater_name = gcmd.get('HEATER', None)
-        self.target_temp = gcmd.get_float('TARGET', 0.)
-        self.min_soak_temp = gcmd.get_float('SOAK_TEMP', 0.)
-        self.target_rate = gcmd.get_float('RATE', 0.3)
-        self.flat_rate = gcmd.get_float('FLAT_RATE', 0.1)
-        self.flat_hold = gcmd.get_float('FLAT_HOLD', 0.)
-        self.soak_floor = gcmd.get_float('SOAK_FLOOR', 0.)
-        self.timeout = gcmd.get_float('TIMEOUT', 30., above=0.) * 60.
+        self.soaker_name = soaker_name
+        self.heater_name = heater_name
+        self.target_temp = target_temp
+        self.min_soak_temp = min_soak_temp
+        self.target_rate = target_rate
+        self.flat_rate = flat_rate
+        self.flat_hold = flat_hold
+        self.soak_floor = soak_floor
+        self.timeout = timeout
         self._push(self._temperature(self.soaker_name))
         if self.heater_name and self.target_temp:
             self._heater(self.heater_name).set_temp(self.target_temp)
@@ -179,11 +200,21 @@ class HeatSoak:
             return self.reactor.NEVER
         if self.gcode.get_mutex().test():
             return eventtime + 0.05
+        if self._file_running():
+            self._respond("Heat soak stopped after %s: the print file is running, so nothing is waiting on it."
+                          % (self._elapsed_text(self.elapsed),))
+            self.stop()
+            return self.reactor.NEVER
         self.elapsed += self.check_interval
         self._push(self._temperature(self.soaker_name))
         if self.stage == 'heating':
             heater_temp = self._heater_status(self.heater_name)['temperature']
             if heater_temp < self.target_temp:
+                if self.elapsed >= self.timeout:
+                    self._respond("The %s did not reach %.0f °C within %s."
+                                  % (self._label(self.heater_name), self.target_temp,
+                                     self._elapsed_text(self.timeout)))
+                    return self._finish('cancel')
                 return self._report(eventtime, "Warming up: %s at %.0f of %.0f °C, %s elapsed."
                                     % (self._label(self.heater_name), heater_temp,
                                        self.target_temp, self._elapsed_text(self.elapsed)))

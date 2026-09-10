@@ -1,0 +1,17 @@
+[Unit]
+Description=go2rtc - Camera streaming gateway
+Documentation=https://github.com/AlexxIT/go2rtc
+After=network-online.target crowsnest.service
+Wants=network-online.target
+Before=nginx.service
+
+[Install]
+WantedBy=multi-user.target
+
+[Service]
+Type=simple
+User=skyguy94
+WorkingDirectory=/home/skyguy94/go2rtc
+ExecStart=/home/skyguy94/go2rtc/go2rtc --config /home/skyguy94/go2rtc/go2rtc.yaml
+Restart=always
+RestartSec=10

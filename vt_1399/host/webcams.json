@@ -1,0 +1,17 @@
+[
+  {
+    "name": "Rear",
+    "service": "mjpegstreamer-adaptive",
+    "stream_url": "/webcam/?action=stream",
+    "snapshot_url": "/webcam/?action=snapshot",
+    "target_fps": 30,
+    "target_fps_idle": 5,
+    "aspect_ratio": "4:3",
+    "location": "printer",
+    "icon": "mdiWebcam",
+    "enabled": true,
+    "flip_horizontal": false,
+    "flip_vertical": false,
+    "rotation": 0
+  }
+]

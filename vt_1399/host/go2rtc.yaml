@@ -1,0 +1,16 @@
+api:
+  listen: ":1984"
+
+rtsp:
+  listen: ":8554"
+
+webrtc:
+  listen: ":8555"
+
+log:
+  level: info
+  webrtc: trace
+  api: debug
+
+streams:
+  rear: "exec:ffmpeg -hide_banner -loglevel error -f mjpeg -framerate 30 -i http://127.0.0.1:8080/?action=stream -an -c:v libx264 -g 60 -preset veryfast -tune zerolatency -profile:v main -pix_fmt yuv420p -f rtsp {output}"
