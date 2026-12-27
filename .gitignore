@@ -4,14 +4,18 @@ PrusaSlicer/vendor/**
 PrusaSlicer.ini
 ArchiveRepositoryManifest.json
 *.bak
+OrcaSlicer/cache/**
 OrcaSlicer/hms/**
 OrcaSlicer/log/**
+OrcaSlicer/orca_plugins/**
 OrcaSlicer/ota/**
 OrcaSlicer/printers/**
+OrcaSlicer/python/**
 OrcaSlicer/system/**
 OrcaSlicer/user/hints.cereal
 OrcaSlicer/user_backup*/**
 OrcaSlicer/.orcaslicer_machine_id
+OrcaSlicer/*.lock
 OrcaSlicer.conf
 OrcaSlicer.conf.bak
 database/**
@@ -22,4 +26,3 @@ extras/__pycache__/**
 *.pem
 *.pfx
 *.p12
-pki/

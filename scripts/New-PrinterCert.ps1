@@ -43,7 +43,7 @@
     The CA passphrase, for scripted use. Prompts when omitted.
 
 .PARAMETER PkiRoot
-    Where keys and certificates are written. Deliberately outside the repo.
+    Where keys and certificates are written.
 
 .PARAMETER CaCommonName
     The root CA's common name.
@@ -78,7 +78,7 @@ param(
     [switch] $Machine,
     [switch] $ProtectCaKey,
     [securestring] $CaPassword,
-    [string] $PkiRoot = 'D:\Projects\voron-mods\pki',
+    [string] $PkiRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) 'pki'),
     [string] $CaCommonName = 'Voron Home CA',
     [string] $ConfigFile = (Join-Path $PSScriptRoot 'printer-cert.cnf')
 )

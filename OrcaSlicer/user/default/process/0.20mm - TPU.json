@@ -27,7 +27,8 @@
 	"combine_brims": "0",
 	"compatible_printers": [
 		"VT.1399 ERCF",
-		"VT.1399 ERCF (MMU Disabled)"
+		"VT.1399 ERCF (MMU Disabled)",
+		"Voron 2.4 350"
 	],
 	"compatible_printers_condition": "",
 	"counterbore_hole_bridging": "none",

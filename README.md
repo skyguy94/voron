@@ -26,7 +26,8 @@ The scripts folder contains a `New-PrinterCert.ps1` helper for managing TLS cert
 can be used to issue a self-signed root ca certificate that gets installed in the Windows
 certificate store for serving as the trust anchor. There aren't really any security
 concerns (CIA) about this cert and running printers on my local lan,
-so its checked into github with a passphrase.
+so the certificates and the passphrase-protected CA key are checked into github. The printer keys
+in `pki` are not encrypted, so git ignores them.
 
 ## Root certificate
 
