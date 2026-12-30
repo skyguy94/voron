@@ -4,10 +4,10 @@ from collections import deque
 
 
 class HeatSoak:
-    cmd_HEAT_SOAK_help = "Drive a heater and wait for a second sensor to settle"
-    cmd_STOP_HEAT_SOAK_help = "Stop an in-progress heat soak without running callbacks"
-    cmd_CANCEL_HEAT_SOAK_help = "Stop an in-progress heat soak and run its cancel callback"
-    cmd_SKIP_HEAT_SOAK_help = "Skip the remaining soak, running the complete callback when the heater arrives"
+    cmd_HEAT_SOAK_help = "Heat up and wait for the chamber temperature to stabilize"
+    cmd_STOP_HEAT_SOAK_help = "Stop the heat soak without resuming or cancelling the print"
+    cmd_CANCEL_HEAT_SOAK_help = "Stop the heat soak and cancel the print"
+    cmd_SKIP_HEAT_SOAK_help = "Skip the heat soak and resume the print"
 
     def __init__(self, config):
         self.printer = config.get_printer()
@@ -81,6 +81,12 @@ class HeatSoak:
         if minutes < 60:
             return "%d min" % (minutes,)
         return "%dh %02dm" % (minutes // 60, minutes % 60)
+
+    def _after_suffix(self):
+        return " after %s" % (self._elapsed_text(self.elapsed),) if self.elapsed >= 60. else ""
+
+    def _elapsed_suffix(self):
+        return ", %s elapsed" % (self._elapsed_text(self.elapsed),) if self.elapsed >= 60. else ""
 
     def _temperature(self, name):
         return self.printer.lookup_object(name).get_status(self.reactor.monotonic())['temperature']
@@ -161,12 +167,11 @@ class HeatSoak:
         if self.heater_name and self.target_temp:
             self._heater(self.heater_name).set_temp(self.target_temp)
             self.stage = 'heating'
-            self._respond("Heat soak started. Warming the %s to %.0f °C, then holding until the %s settles."
-                          % (self._label(self.heater_name), self.target_temp,
-                             self._label(self.soaker_name)))
+            self._respond("Heat soak started. Warming the %s to %.0f °C."
+                          % (self._label(self.heater_name), self.target_temp))
         else:
             self.stage = 'soaking'
-            self._respond("Heat soak started. Holding until the %s settles."
+            self._respond("Heat soak started. Holding until the %s stabilizes."
                           % (self._label(self.soaker_name),))
         self.reactor.update_timer(self.timer, self.reactor.NOW)
 
@@ -186,7 +191,7 @@ class HeatSoak:
         if self.stage == 'heating':
             self.resume_trigger = True
         elif self.stage == 'soaking':
-            self._respond("Soak skipped after %s." % (self._elapsed_text(self.elapsed),))
+            self._respond("Soak skipped%s." % (self._after_suffix(),))
             self._finish('done', from_command=True)
 
     def _report(self, eventtime, msg):
@@ -201,8 +206,8 @@ class HeatSoak:
         if self.gcode.get_mutex().test():
             return eventtime + 0.05
         if self._file_running():
-            self._respond("Heat soak stopped after %s: the print file is running, so nothing is waiting on it."
-                          % (self._elapsed_text(self.elapsed),))
+            self._respond("Heat soak stopped%s, the print is already running."
+                          % (self._after_suffix(),))
             self.stop()
             return self.reactor.NEVER
         self.elapsed += self.check_interval
@@ -215,17 +220,17 @@ class HeatSoak:
                                   % (self._label(self.heater_name), self.target_temp,
                                      self._elapsed_text(self.timeout)))
                     return self._finish('cancel')
-                return self._report(eventtime, "Warming up: %s at %.0f of %.0f °C, %s elapsed."
+                return self._report(eventtime, "Warming up: %s at %.0f of %.0f °C%s."
                                     % (self._label(self.heater_name), heater_temp,
-                                       self.target_temp, self._elapsed_text(self.elapsed)))
+                                       self.target_temp, self._elapsed_suffix()))
             if self.resume_trigger:
-                self._respond("The %s reached %.0f °C after %s. Soak skipped."
+                self._respond("The %s reached %.0f °C%s. Soak skipped."
                               % (self._label(self.heater_name), self.target_temp,
-                                 self._elapsed_text(self.elapsed)))
+                                 self._after_suffix()))
                 return self._finish('done')
-            self._respond("The %s reached %.0f °C after %s. Soaking now."
+            self._respond("The %s reached %.0f °C%s. Starting heat soak."
                           % (self._label(self.heater_name), self.target_temp,
-                             self._elapsed_text(self.elapsed)))
+                             self._after_suffix()))
             self.stage = 'soaking'
             self.elapsed = 0.
             self.next_report = 0.
@@ -233,13 +238,11 @@ class HeatSoak:
 
     def _soak(self, eventtime):
         if self.elapsed >= self.timeout:
-            self._respond("Heat soak hit its %s limit before the %s settled."
+            self._respond("Heat soak hit its %s limit before the %s stabilized."
                           % (self._elapsed_text(self.timeout), self._label(self.soaker_name)))
             return self._finish('cancel')
         if self.slope is None or self.soak_temp is None:
-            return self._report(eventtime, "Soaking: taking the first %s readings, %s elapsed."
-                                % (self._label(self.soaker_name),
-                                   self._elapsed_text(self.elapsed)))
+            return eventtime + self.check_interval
         self.flat_time = self.flat_time + self.check_interval if abs(self.slope) <= self.flat_rate else 0.
         plateaued = (self.flat_hold > 0. and self.flat_time >= self.flat_hold
                      and (self.soak_floor <= 0. or self.soak_temp >= self.soak_floor))
@@ -247,16 +250,16 @@ class HeatSoak:
         if self.slope > self.target_rate or (below_target and not plateaued):
             temp_text = ("%.0f of %.0f °C" % (self.soak_temp, self.min_soak_temp)
                          if self.min_soak_temp > 0. else "%.0f °C" % (self.soak_temp,))
-            return self._report(eventtime, "Soaking: %s at %s, %+.1f °C/min. %s elapsed."
+            return self._report(eventtime, "Soaking: %s at %s, %+.1f °C/min%s."
                                 % (self._label(self.soaker_name), temp_text, self.slope,
-                                   self._elapsed_text(self.elapsed)))
+                                   self._elapsed_suffix()))
         if below_target:
-            self._respond("The %s levelled off at %.0f °C after %s, short of %.0f °C. Moving on."
+            self._respond("The %s levelled off at %.0f °C%s, short of %.0f °C."
                           % (self._label(self.soaker_name), self.soak_temp,
-                             self._elapsed_text(self.elapsed), self.min_soak_temp))
+                             self._after_suffix(), self.min_soak_temp))
         else:
-            self._respond("Heat soak done after %s. The %s is at %.0f °C."
-                          % (self._elapsed_text(self.elapsed), self._label(self.soaker_name),
+            self._respond("Heat soak done%s with the %s at %.0f °C."
+                          % (self._after_suffix(), self._label(self.soaker_name),
                              self.soak_temp))
         return self._finish('done')
 
