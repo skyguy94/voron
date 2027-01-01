@@ -7,14 +7,26 @@
 	"bed_exclude_area": [
 		"0x0"
 	],
+	"bed_exclude_volume_mode": "shared",
+	"bed_exclude_volumes": "",
 	"bed_mesh_max": "99999,99999",
 	"bed_mesh_min": "-99999,-99999",
 	"bed_mesh_probe_distance": "50,50",
 	"bed_temperature_formula": "by_highest_temp",
 	"before_layer_change_gcode": ";BEFORE_LAYER_CHANGE\n;[layer_z]\nG92 E0\n",
+	"belt_frame_tilt_angle": "45",
+	"belt_frame_tilt_decouple": "0",
+	"belt_printer": "0",
+	"belt_printer_infinite_y": "1",
+	"belt_slice_rotation": "x",
+	"belt_slice_rotation_angle": "45",
+	"belt_support_floor_offset": "0",
 	"best_object_pos": "0.5,0.5",
+	"build_plate_tilt_x": "0",
+	"build_plate_tilt_y": "0",
 	"change_extrusion_role_gcode": "",
 	"change_filament_gcode": "",
+	"cooling_filter_enabled": "0",
 	"cooling_tube_length": "0",
 	"cooling_tube_retraction": "0",
 	"default_bed_type": "",
@@ -25,20 +37,35 @@
 		"Standard"
 	],
 	"default_print_profile": "0.20mm - Standard",
+	"deretract_speed_extruder_change": [
+		"0"
+	],
 	"deretraction_speed": [
 		"30"
 	],
 	"disable_m73": "0",
 	"emit_machine_limits_to_gcode": "0",
+	"enable_belt_purge_tower": "0",
 	"enable_filament_ramming": "0",
 	"enable_long_retraction_when_cut": "0",
 	"enable_power_loss_recovery": "printer_configuration",
+	"enable_pre_heating": "0",
 	"extra_loading_move": "0",
+	"extruder_bed_exclude_volumes": [
+		""
+	],
+	"extruder_clearance_dist_to_rod": "40",
 	"extruder_clearance_height_to_lid": "140",
 	"extruder_clearance_height_to_rod": "36",
 	"extruder_clearance_radius": "65",
 	"extruder_colour": [
 		"#FCE94F"
+	],
+	"extruder_max_nozzle_count": [
+		"1"
+	],
+	"extruder_nozzle_stats": [
+		"Standard#1"
 	],
 	"extruder_offset": [
 		"0x0"
@@ -53,19 +80,43 @@
 	"extruder_variant_list": [
 		"Direct Drive Standard"
 	],
+	"fan_direction": "undefine",
 	"fan_kickstart": "0",
 	"fan_speedup_overhangs": "1",
 	"fan_speedup_time": "0",
+	"farthest_point_timelapse": "0",
 	"file_start_gcode": "",
 	"flashforge_serial_number": "",
 	"from": "User",
 	"gcode_flavor": "klipper",
+	"gcode_remap_x": "pos_x",
+	"gcode_remap_y": "pos_y",
+	"gcode_remap_z": "pos_z",
+	"gcode_skip_config_block": "0",
 	"grab_length": [
 		"0"
 	],
+	"group_algo_with_time": "0",
 	"head_wrap_detect_zone": [],
 	"high_current_on_filament_swap": "0",
 	"host_type": "octoprint",
+	"hotend_cooling_rate": [
+		"2"
+	],
+	"hotend_heating_rate": [
+		"2"
+	],
+	"imex_carriage_margin": "0",
+	"imex_firmware_managed_zones": "0",
+	"imex_gantry_count": "1",
+	"imex_mode_active_tools": [],
+	"imex_mode_gcodes": [],
+	"imex_mode_names": [],
+	"imex_nozzle_clearance_x": "30",
+	"imex_nozzle_clearance_y": "30",
+	"imex_tool_layout": "front-left",
+	"imex_tools_per_gantry": "2",
+	"imex_viz_theme": "standard",
 	"inherits": "",
 	"input_shaping_damp_x": "0.1",
 	"input_shaping_damp_y": "0.1",
@@ -73,11 +124,14 @@
 	"input_shaping_freq_x": "0",
 	"input_shaping_freq_y": "0",
 	"input_shaping_type": "Default",
+	"is_imex": "0",
 	"layer_change_gcode": ";AFTER_LAYER_CHANGE\n_MMU_UPDATE_HEIGHT",
 	"long_retractions_when_cut": [
 		"0"
 	],
+	"machine_bed_mass_Y": "0",
 	"machine_end_gcode": "MMU_END\nPRINT_END",
+	"machine_hotend_change_time": "0",
 	"machine_load_filament_time": "30",
 	"machine_max_acceleration_e": [
 		"5000",
@@ -107,6 +161,7 @@
 		"500",
 		"200"
 	],
+	"machine_max_force_Y": "0",
 	"machine_max_jerk_e": [
 		"2.5",
 		"2.5"
@@ -124,8 +179,10 @@
 		"0.4"
 	],
 	"machine_max_junction_deviation": [
+		"0.01",
 		"0.01"
 	],
+	"machine_max_printed_mass": "0",
 	"machine_max_speed_e": [
 		"25",
 		"25"
@@ -151,6 +208,7 @@
 		"0"
 	],
 	"machine_pause_gcode": "PAUSE",
+	"machine_prepare_compensation_time": "260",
 	"machine_start_gcode": "PRINT_WARMUP BED=[first_layer_bed_temperature[initial_tool]] EXTRUDER=[first_layer_temperature[initial_tool]]\n\nMMU_START_SETUP INITIAL_TOOL={initial_tool} TOTAL_TOOLCHANGES=!total_toolchanges! REFERENCED_TOOLS=!referenced_tools! TOOL_COLORS=!colors! TOOL_TEMPS=!temperatures! TOOL_MATERIALS=!materials! FILAMENT_NAMES=!filament_names! PURGE_VOLUMES=!purge_volumes!\n\nMMU_START_CHECK\nMMU_START_LOAD_INITIAL_TOOL\n\nSTART_HEAT_SOAK BED=[first_layer_bed_temperature[initial_tool]] CHAMBER_MIN=[chamber_minimal_temperature[initial_tool]] CHAMBER=[chamber_temperature[initial_tool]] EXTRUDER_IDLE=[idle_temperature[initial_tool]] \n\nPRINT_START BED=[first_layer_bed_temperature[initial_tool]] EXTRUDER=[first_layer_temperature[initial_tool]] EXTRUDER_IDLE=[idle_temperature[initial_tool]] MATERIAL=[filament_type[initial_tool]]\n\nLINE_PURGE",
 	"machine_tool_change_time": "0",
 	"machine_unload_filament_time": "22",
@@ -197,7 +255,7 @@
 		"0x300"
 	],
 	"printable_height": "250",
-	"printer_agent": "",
+	"printer_agent": "moonraker",
 	"printer_extruder_id": [
 		"1"
 	],
@@ -206,6 +264,7 @@
 	],
 	"printer_model": "Voron Trident 300",
 	"printer_notes": "",
+	"printer_plugin_config_overrides": "",
 	"printer_settings_id": "VT.1399 ERCF",
 	"printer_structure": "undefine",
 	"printer_technology": "FFF",
@@ -220,6 +279,9 @@
 	"printing_by_object_gcode": "",
 	"purge_in_prime_tower": "1",
 	"resonance_avoidance": "0",
+	"retract_after_wipe": [
+		"0%"
+	],
 	"retract_before_wipe": [
 		"70%"
 	],
@@ -257,15 +319,16 @@
 		"60"
 	],
 	"scan_first_layer": "0",
-	"silent_mode": "0",
 	"single_extruder_multi_material": "1",
 	"support_air_filtration": "1",
 	"support_chamber_temp_control": "1",
+	"support_cooling_filter": "0",
+	"support_fast_purge_mode": "0",
 	"support_multi_bed_types": "1",
 	"support_object_skip_flush": "0",
 	"support_parallel_printheads": "0",
 	"template_custom_gcode": "",
-	"thumbnails": "48x48/PNG,300x300/PNG",
+	"thumbnails": "32x32/PNG, 400x300/PNG",
 	"thumbnails_format": "PNG",
 	"time_cost": "0",
 	"time_lapse_gcode": "",
@@ -278,6 +341,7 @@
 	"use_firmware_retraction": "0",
 	"use_relative_e_distances": "1",
 	"version": "2.1.1.0",
+	"wait_for_temp_on_wipe_tower": "0",
 	"wipe": [
 		"0"
 	],
